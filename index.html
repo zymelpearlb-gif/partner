@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>College Class Schedule System</title>
+
+    <!-- Simple mobile-friendly styling -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        .container {
+            padding: 15px;
+        }
+        .card {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border: 1px solid gray;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #2980b9;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h2>College Class Schedule System</h2>
+    </header>
+
+    <div class="container">
+        <!-- INPUT FORM AREA -->
+        <div class="card">
+            <h3>Add Class Schedule</h3>
+
+            <!-- Subject Input -->
+            <input type="text" id="subject" placeholder="Subject Name" />
+
+            <!-- Day Selection -->
+            <select id="day">
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+            </select>
+
+            <!-- Time Input -->
+            <input type="text" id="time" placeholder="Time (e.g., 9:00AM - 10:00AM)" />
+
+            <!-- Room Input -->
+            <input type="text" id="room" placeholder="Room Number" />
+
+            <!-- Button to Add Schedule -->
+            <button onclick="addSchedule()">Add to Schedule</button>
+        </div>
+
+        <!-- OUTPUT AREA -->
+        <div class="card">
+            <h3>Your Class Schedule</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Day</th>
+                        <th>Time</th>
+                        <th>Room</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT SIMPLE LOGIC -->
+    <script>
+        // Load saved schedule from local storage
+        let classSchedule = JSON.parse(localStorage.getItem("classSchedule")) || [];
+
+        // Function to display schedule on table
+        function displaySchedule() {
+            const table = document.getElementById("scheduleTable");
+            table.innerHTML = "";
+
+            classSchedule.forEach((item, index) => {
+                const row = `
+                    <tr>
+                        <td>${item.subject}</td>
+                        <td>${item.day}</td>
+                        <td>${item.time}</td>
+                        <td>${item.room}</td>
+                        <td>
+                            <button onclick="editSchedule(${index})" style="background:#f1c40f;color:white;border:none;padding:5px 8px;border-radius:5px;">Edit</button>
+                            <button onclick="deleteSchedule(${index})" style="background:#e74c3c;color:white;border:none;padding:5px 8px;border-radius:5px;margin-left:5px;">Delete</button>
+                        </td>
+                    </tr>`;
+                table.innerHTML += row;
+            });
+        }
+
+        // Edit existing schedule
+        function editSchedule(index) {
+            const item = classSchedule[index];
+            document.getElementById("subject").value = item.subject;
+            document.getElementById("day").value = item.day;
+            document.getElementById("time").value = item.time;
+            document.getElementById("room").value = item.room;
+            classSchedule.splice(index, 1);
+            localStorage.setItem("classSchedule", JSON.stringify(classSchedule));
+            displaySchedule();
+        }
+
+        // Delete schedule entry
+        function deleteSchedule(index) {
+            classSchedule.splice(index, 1);
+            localStorage.setItem("classSchedule", JSON.stringify(classSchedule));
+            displaySchedule();
+        }
+
+        // Add new schedule entry
+        function addSchedule() {
+            const subject = document.getElementById("subject").value;
+            const day = document.getElementById("day").value;
+            const time = document.getElementById("time").value;
+            const room = document.getElementById("room").value;
+
+            // Basic validation
+            if (subject === "" || time === "" || room === "") {
+                alert("Please complete all fields.");
+                return;
+            }
+
+            // Add to schedule array
+            classSchedule.push({ subject, day, time, room });
+
+            // Save to local storage
+            localStorage.setItem("classSchedule", JSON.stringify(classSchedule));
+
+            // Refresh table
+            displaySchedule();
+
+            // Clear input fields
+            document.getElementById("subject").value = "";
+            document.getElementById("time").value = "";
+            document.getElementById("room").value = "";
+        }
+
+        // Display schedule on load
+        displaySchedule();
+    </script>
+
+
+
+</body>
+</html>
